@@ -1,135 +1,128 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Module from "./module";
 import Lesson from "./lesson";
-import { useModuleStore, type CourseModule } from "./useModuleStore";
+import { useModuleStore } from "./useModuleStore";
 
 export default function ModulesClient({ cid }: { cid: string }) {
-  const { modules, addModule, updateModule, deleteModule } =
-    useModuleStore();
+  const {
+    modules,
+    fetchModules,
+    addModule,
+    updateModule,
+    deleteModule,
+  } = useModuleStore();
 
   const [moduleName, setModuleName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [error, setError] = useState("");
 
-  const courseModules = modules.filter(
-    (module) => module.course === cid
-  );
+  useEffect(() => {
+    fetchModules(cid).catch(() => {
+      setError("Unable to retrieve modules.");
+    });
+  }, [cid, fetchModules]);
 
-  const handleSaveModule = () => {
-    const name = moduleName.trim();
+  const courseModules = modules.filter((m) => m.course === cid);
 
-    if (!name) {
-      alert("Please enter a module name.");
-      return;
-    }
+  const resetForm = () => {
+    setModuleName("");
+    setEditingId(null);
+  };
 
-    if (editingId) {
-      const existingModule = modules.find(
-        (module) => module._id === editingId
-      );
+  const saveModule = async () => {
+    if (!moduleName.trim()) return;
 
-      if (existingModule) {
-        updateModule({
-          ...existingModule,
-          name,
+    try {
+      if (editingId) {
+        const existing = courseModules.find((m) => m._id === editingId);
+
+        if (!existing) return;
+
+        await updateModule({
+          ...existing,
+          name: moduleName,
+        });
+      } else {
+        await addModule({
+          _id: Date.now().toString(),
+          name: moduleName,
+          course: cid,
+          lessons: [],
         });
       }
 
-      setEditingId(null);
-    } else {
-      const newModule: CourseModule = {
-        _id: Date.now().toString(),
-        name,
-        course: cid,
-        lessons: [],
-      };
-
-      addModule(newModule);
-    }
-
-    setModuleName("");
-  };
-
-  const handleEditModule = (module: CourseModule) => {
-    setEditingId(module._id);
-    setModuleName(module.name);
-  };
-
-  const handleDeleteModule = (moduleId: string) => {
-    if (window.confirm("Delete this module?")) {
-      deleteModule(moduleId);
-
-      if (editingId === moduleId) {
-        setEditingId(null);
-        setModuleName("");
-      }
+      resetForm();
+      setError("");
+    } catch {
+      setError("Unable to save module.");
     }
   };
 
-  const handleCancel = () => {
-    setEditingId(null);
-    setModuleName("");
+  const removeModule = async (moduleId: string) => {
+    if (!window.confirm("Delete this module?")) return;
+
+    try {
+      await deleteModule(moduleId);
+      if (editingId === moduleId) resetForm();
+      setError("");
+    } catch {
+      setError("Unable to delete module.");
+    }
   };
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setCollapsed(!collapsed)}
-      >
-        {collapsed ? "Expand All" : "Collapse All"}
-      </button>{" "}
+    <div id="wd-modules-client">
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      <button type="button">View Progress</button>{" "}
+      <div className="d-flex justify-content-end gap-2 mb-3 flex-wrap">
+        <button className="btn btn-secondary"
+          onClick={() => setCollapsed(!collapsed)}>
+          {collapsed ? "Expand All" : "Collapse All"}
+        </button>
 
-      <select defaultValue="publish-all">
-        <option value="publish-all">Publish All</option>
-      </select>
+        <button className="btn btn-secondary">View Progress</button>
 
-      <div className="mt-3 mb-3">
-        <input
-          type="text"
-          placeholder="Module name"
-          value={moduleName}
-          onChange={(e) => setModuleName(e.target.value)}
-          className="form-control mb-2"
-        />
+        <select className="form-select w-auto">
+          <option>Publish All</option>
+          <option>Publish All Modules</option>
+          <option>Unpublish All Modules</option>
+        </select>
+      </div>
 
-        <button
-          type="button"
-          onClick={handleSaveModule}
-          className="btn btn-danger"
-        >
+      <div className="d-flex gap-2 mb-3">
+        <input id="wd-module-name" className="form-control"
+          placeholder="Module Name" value={moduleName}
+          onChange={(e) => setModuleName(e.target.value)} />
+
+        <button id="wd-add-module-btn"
+          className="btn btn-danger text-nowrap" onClick={saveModule}>
           {editingId ? "Update Module" : "+ Module"}
         </button>
 
         {editingId && (
-          <button
-            type="button"
-            className="btn btn-secondary ms-2"
-            onClick={handleCancel}
-          >
+          <button className="btn btn-secondary" onClick={resetForm}>
             Cancel
           </button>
         )}
       </div>
 
-      <ul id="wd-modules">
+      <ul id="wd-modules" className="list-group rounded-0">
         {courseModules.map((module) => (
           <Module
             key={module._id}
             title={module.name}
-            onEdit={() => handleEditModule(module)}
-            onDelete={() => handleDeleteModule(module._id)}
+            onEdit={() => {
+              setEditingId(module._id);
+              setModuleName(module.name);
+            }}
+            onDelete={() => removeModule(module._id)}
           >
             {!collapsed && (
               <Lesson title="LEARNING OBJECTIVES">
-                <li className="wd-content-item">
-                  {module.name}
-                </li>
+                <li className="wd-content-item">{module.name}</li>
               </Lesson>
             )}
           </Module>

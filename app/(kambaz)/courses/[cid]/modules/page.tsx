@@ -1,4 +1,3 @@
-
 import ModulesClient from "./ModulesClient";
 
 export default async function Modules({
@@ -7,6 +6,5 @@ export default async function Modules({
   params: Promise<{ cid: string }>;
 }) {
   const { cid } = await params;
-
   return <ModulesClient cid={cid} />;
 }

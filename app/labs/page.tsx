@@ -1,51 +1,47 @@
 import Link from "next/link";
 
 export default function Labs() {
+  const HTTP_SERVER =
+    process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:4000";
+
   return (
     <div id="wd-labs">
-      <h1>Labs</h1>
-
+      <h1>CS5610 Web Development</h1>
       <h2>Mario Lopez Perez</h2>
 
-      <a
-        id="wd-github"
-        href="https://github.com/Goruge-12/webdev-client"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        My GitHub Repository
-      </a>
-
+      <h3>Assignments</h3>
       <ul>
-        {/* Book */}
-        <li>
-          <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
-        </li>
+        {[1, 2, 3, 4, 5].map((lab) => (
+          <li key={lab}>
+            <Link href={`/labs/lab${lab}`}>Lab {lab}</Link>
+          </li>
+        ))}
+        <li><Link href="/dashboard">Kambaz</Link></li>
+      </ul>
 
+      <h3>GitHub Repositories</h3>
+      <ul>
         <li>
-          <Link href="/labs/lab2">Lab 2</Link>
+          <a id="wd-github"
+            href="https://github.com/Goruge-12/webdev-client"
+            target="_blank" rel="noreferrer">
+            Webdev Client Repository
+          </a>
         </li>
-
         <li>
-          <Link href="/labs/lab3">Lab 3: JavaScript Fundamentals</Link>
-        </li>
-
-        {/* On my own */}
-        <li>
-          <Link href="/labs/lab4" id="wd-lab4-link">
-            Lab 4
-          </Link>
-        </li>
-
-        {/* With AI */}
-        <li>
-          <Link href="/labs/lab5">Lab 5</Link>
-        </li>
-
-        <li>
-          <Link href="/dashboard">Kambaz</Link>
+          <a id="wd-server-github"
+            href="https://github.com/Goruge-12/webdev-server"
+            target="_blank" rel="noreferrer">
+            Webdev Server Repository
+          </a>
         </li>
       </ul>
+
+      <h3>Express Server</h3>
+      <a id="wd-server-link" href={HTTP_SERVER}
+        target="_blank" rel="noreferrer">
+        {HTTP_SERVER}
+      </a>
     </div>
   );
 }

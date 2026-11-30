@@ -1,6 +1,5 @@
-
 import { create } from "zustand";
-import { courses as initialCourses } from "../database";
+import * as client from "../courses/client";
 
 export type Course = {
   _id: string;
@@ -11,30 +10,41 @@ export type Course = {
   startDate?: string;
 };
 
-type CourseStore = {
+type CourseState = {
   courses: Course[];
-  addCourse: (course: Course) => void;
-  updateCourse: (course: Course) => void;
-  deleteCourse: (courseId: string) => void;
+  fetchCourses: () => Promise<void>;
+  addCourse: (course: Course) => Promise<void>;
+  updateCourse: (course: Course) => Promise<void>;
+  deleteCourse: (courseId: string) => Promise<void>;
 };
 
-export const useCourseStore = create<CourseStore>((set) => ({
-  courses: [...initialCourses],
+export const useCourseStore = create<CourseState>((set) => ({
+  courses: [],
 
-  addCourse: (course) =>
+  fetchCourses: async () => {
+    set({ courses: await client.findAllCourses() });
+  },
+
+  addCourse: async (course) => {
+    const newCourse = await client.createCourse(course);
     set((state) => ({
-      courses: [...state.courses, course],
-    })),
+      courses: [...state.courses, newCourse],
+    }));
+  },
 
-  updateCourse: (course) =>
+  updateCourse: async (course) => {
+    const updatedCourse = await client.updateCourse(course);
     set((state) => ({
       courses: state.courses.map((c) =>
-        c._id === course._id ? course : c
+        c._id === updatedCourse._id ? updatedCourse : c
       ),
-    })),
+    }));
+  },
 
-  deleteCourse: (courseId) =>
+  deleteCourse: async (courseId) => {
+    await client.deleteCourse(courseId);
     set((state) => ({
       courses: state.courses.filter((c) => c._id !== courseId),
-    })),
+    }));
+  },
 }));
