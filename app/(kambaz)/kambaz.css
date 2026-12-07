@@ -1236,3 +1236,24 @@
   background: #e5e7eb;
 }
 
+
+/* Faculty quiz preview notification */
+
+.wd-quiz-preview-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin: 16px 0 20px;
+  background-color: #f7ece7;
+  color: #a54824;
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.wd-quiz-preview-banner span {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
