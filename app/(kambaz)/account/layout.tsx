@@ -1,7 +1,5 @@
-
 import type { ReactNode } from "react";
 import AccountNavigation from "./Navigation";
-import { AccountProvider } from "./AccountContext";
 
 export default function AccountLayout({
   children,
@@ -9,14 +7,12 @@ export default function AccountLayout({
   children: ReactNode;
 }) {
   return (
-    <AccountProvider>
-      <div className="wd-account-layout">
-        <AccountNavigation />
+    <div className="wd-account-layout">
+      <AccountNavigation />
 
-        <section className="wd-account-content">
-          {children}
-        </section>
-      </div>
-    </AccountProvider>
+      <section className="wd-account-content">
+        {children}
+      </section>
+    </div>
   );
 }

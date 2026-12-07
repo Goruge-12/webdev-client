@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useAccount } from "./account/AccountContext";
 import { usePathname } from "next/navigation";
 import {
   FaUserCircle,
@@ -14,6 +15,7 @@ import {
 
 export default function KambazNavigation() {
   const pathname = usePathname();
+  const { currentUser } = useAccount();
 
   const isActive = (path: string) =>
     pathname === path || pathname.startsWith(path + "/");
@@ -26,9 +28,23 @@ export default function KambazNavigation() {
     <nav id="wd-kambaz-navigation" aria-label="Kambaz navigation">
       <h3>Kambaz</h3>
 
-      <Link href="/account" id="wd-account-link"
+      <Link
+        href={currentUser ? "/account/profile" : "/account/signin"}
+        id="wd-account-link"
         style={activeStyle("/account")}>
-        <FaUserCircle /><span>Account</span>
+        <FaUserCircle />
+        <span className="wd-account-username">
+          {currentUser?.username || "Account"}
+        </span>
+        {currentUser && (
+          <span className="wd-account-role">
+            {currentUser.role === "FACULTY"
+              ? "Faculty"
+              : currentUser.role === "STUDENT"
+              ? "Student"
+              : currentUser.role}
+          </span>
+        )}
       </Link>
 
       <Link href="/dashboard" id="wd-dashboard-link"

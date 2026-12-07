@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAccount } from "../account/AccountContext";
+import { api } from "../account/api";
 import CourseCard from "./CourseCard";
+import CourseImagePicker from "./CourseImagePicker";
 import { useCourseStore, type Course } from "./useCourseStore";
 
+
+
 const emptyForm = {
+  image: "/images/reactjs.jpg",
   name: "",
   description: "",
   number: "",
@@ -12,6 +18,10 @@ const emptyForm = {
 };
 
 export default function Dashboard() {
+  const {currentUser, loading}=useAccount();
+  const faculty=currentUser?.role==="FACULTY";
+  const [catalog,setCatalog]=useState<Course[]>([]);
+  const [all,setAll]=useState(false);
   const {
     courses,
     fetchCourses,
@@ -25,10 +35,11 @@ export default function Dashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if(!currentUser)return;
     fetchCourses().catch(() => {
       setError("Unable to retrieve courses.");
     });
-  }, [fetchCourses]);
+  }, [fetchCourses,currentUser]);
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -42,7 +53,6 @@ export default function Dashboard() {
       await addCourse({
         _id: Date.now().toString(),
         ...form,
-        image: "/images/reactjs.jpg",
       });
       resetForm();
       setError("");
@@ -54,6 +64,7 @@ export default function Dashboard() {
   const handleEdit = (course: Course) => {
     setEditingId(course._id);
     setForm({
+      image: course.image ?? "/images/reactjs.jpg",
       name: course.name,
       description: course.description,
       number: course.number,
@@ -85,14 +96,35 @@ export default function Dashboard() {
     }
   };
 
+  if (loading) {
+    return <div>Loading your account...</div>;
+  }
+
+  if (!currentUser) {
+    return (
+      <div>
+        <h1>Dashboard</h1>
+        <p>Please sign in to view your courses.</p>
+        <a href="/account/signin">Sign in</a>
+      </div>
+    );
+  }
+
   return (
     <div id="wd-dashboard">
       <h1 id="wd-dashboard-title">Dashboard</h1>
+      <div style={{ marginBottom: "12px", color: "#666" }}>
+        Welcome, <strong>{currentUser?.username}</strong>
+        {" — "}
+        {faculty ? "Faculty" : "Student"}
+      </div>
       <hr />
 
       {error && <div className="alert alert-danger">{error}</div>}
 
+      {faculty && <section className="wd-dashboard-form">
       <h3>{editingId ? "Edit Course" : "New Course"}</h3>
+      <div className="wd-dashboard-form-fields">
 
       <input id="wd-course-name" className="form-control mb-2"
         placeholder="Course Name" value={form.name}
@@ -110,6 +142,16 @@ export default function Dashboard() {
         className="form-control mb-2" value={form.startDate}
         onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
 
+      <CourseImagePicker
+        key={editingId ?? "new-course"}
+        image={form.image}
+        onChange={image =>
+          setForm(previous => ({ ...previous, image }))
+        }
+      />
+
+      </div>
+      <div className="wd-dashboard-form-actions">
       {editingId ? (
         <>
           <button id="wd-update-course-click"
@@ -123,28 +165,33 @@ export default function Dashboard() {
       ) : (
         <button id="wd-add-new-course-click"
           className="btn btn-danger" onClick={handleAdd}>
-          Add
+          + Add Course
         </button>
       )}
 
+      </div>
+      </section>}
+      {!faculty && currentUser && <button onClick={async()=>{setCatalog((await api.get("/courses/catalog")).data);setAll(!all);}}> {all?"My Courses":"All Courses"}</button>}
       <hr />
       <h2 id="wd-dashboard-published">
-        Published Courses ({courses.length})
+        {all ? "All Courses" : faculty ? "My Courses" : "Published Courses"} ({all ? catalog.length : courses.length})
       </h2>
       <hr />
 
       <div id="wd-dashboard-courses">
-        <div className="row row-cols-1 row-cols-md-3 row-cols-xl-4 g-4">
-          {courses.map((course) => (
-            <div key={course._id} className="col">
+        <div className="wd-dashboard-grid">
+          {(all?catalog:courses).map((course) => (
+            <div key={course._id} className="wd-dashboard-grid-item">
               <CourseCard
                 id={course._id}
                 title={course.name}
                 subtitle={course.description}
-                image={course.image || "/images/reactjs.jpg"}
-                onEdit={() => handleEdit(course)}
-                onDelete={() => handleDelete(course._id)}
+                image={course.image ?? "/images/reactjs.jpg"}
+                published={course.published !== false}
+                onEdit={faculty?()=>handleEdit(course):undefined}
+                onDelete={faculty?()=>handleDelete(course._id):undefined}
               />
+              {!faculty && all && <button onClick={async()=>{await api.put(`/enrollments/${course._id}`,{enrolled:!courses.some(c=>c._id===course._id)});await fetchCourses();}}>{courses.some(c=>c._id===course._id)?"Unenroll":"Enroll"}</button>}
             </div>
           ))}
         </div>

@@ -1,20 +1,28 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { api } from "../api";
 import { useAccount } from "../AccountContext";
 
 export default function Signup() {
   const router = useRouter();
-  const { signin } = useAccount();
+  const { signin, currentUser, loading } = useAccount();
 
+  useEffect(() => {
+    if (!loading && currentUser) {
+      router.replace("/account/profile");
+    }
+  }, [currentUser, loading, router]);
+
+  const [role,setRole]=useState("STUDENT");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [verifyPassword, setVerifyPassword] = useState("");
 
-  const handleSignup = () => {
+  const handleSignup = async () => {
     if (!username.trim() || !password.trim()) {
       alert("Please enter a username and password.");
       return;
@@ -25,16 +33,14 @@ export default function Signup() {
       return;
     }
 
-    signin({
-      username,
-      password,
-      firstName: "",
-      lastName: "",
-      role: "STUDENT",
-    });
+    try { signin((await api.post("/auth/signup", {username,password,role})).data); } catch { alert("Authentication failed"); return; }
 
-    router.push("/account/profile");
+    router.replace("/account/profile");
   };
+
+  if (loading || currentUser) {
+    return <div>Loading account...</div>;
+  }
 
   return (
     <div id="wd-signup-screen">
@@ -66,6 +72,7 @@ export default function Signup() {
       />
       <br />
 
+      <select value={role} onChange={e=>setRole(e.target.value)}><option value="STUDENT">Student</option><option value="FACULTY">Faculty</option></select><br/>
       <button
         type="button"
         id="wd-signup-btn"

@@ -1,12 +1,13 @@
 
 import Link from "next/link";
-import Image from "next/image";
+import { resolveCourseImage } from "./courseImages";
 
 export default function CourseCard({
   id,
   title,
   subtitle,
   image,
+  published = true,
   onEdit,
   onDelete,
 }: {
@@ -14,6 +15,7 @@ export default function CourseCard({
   title: string;
   subtitle: string;
   image: string;
+  published?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
 }) {
@@ -23,23 +25,40 @@ export default function CourseCard({
         href={`/courses/${id}/home`}
         className="wd-dashboard-course-link"
       >
-        <Image
-          src={image}
-          width={200}
-          height={150}
-          alt={title}
-        />
+        {image ? (
+          <img
+            src={resolveCourseImage(image)}
+            width={200}
+            height={150}
+            alt={title}
+          />
+        ) : (
+          <div className="wd-card-image-placeholder">
+            <span>📚</span>
+            <small>No Course Image</small>
+          </div>
+        )}
 
         <div>
           <h5>{title}</h5>
+
+          {onEdit && (
+            <span className={
+              published
+                ? "wd-card-published"
+                : "wd-card-unpublished"
+            }>
+              {published ? "✓ Published" : "⊘ Unpublished"}
+            </span>
+          )}
           <p className="wd-dashboard-course-title">
             {subtitle}
           </p>
-          <span className="btn btn-primary">Go</span>
+          <span className="btn btn-primary">Go to Course</span>
         </div>
       </Link>
 
-      <div className="mt-2">
+      {onEdit && onDelete && <div className="mt-2">
         <button
           type="button"
           className="btn btn-warning me-2"
@@ -55,7 +74,7 @@ export default function CourseCard({
         >
           Delete
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

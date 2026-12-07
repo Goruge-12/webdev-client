@@ -1,36 +1,39 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { api } from "../api";
 import { useAccount } from "../AccountContext";
 
 export default function Signin() {
   const router = useRouter();
-  const { signin } = useAccount();
+  const { signin, currentUser, loading } = useAccount();
 
-  const [username, setUsername] = useState("JoeSwanson12");
-  const [password, setPassword] = useState("2134");
+  useEffect(() => {
+    if (!loading && currentUser) {
+      router.replace("/account/profile");
+    }
+  }, [currentUser, loading, router]);
 
-  const handleSignin = () => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSignin = async () => {
     if (!username.trim() || !password.trim()) {
       alert("Please enter a username and password.");
       return;
     }
 
-    signin({
-      username,
-      password,
-      firstName: "Joe",
-      lastName: "Swanson",
-      email: "student@northeastern.com",
-      dob: "2026-09-27",
-      role: "FACULTY",
-    });
+    try { signin((await api.post("/auth/signin", {username,password})).data); } catch { alert("Authentication failed"); return; }
 
-    router.push("/account/profile");
+    router.replace("/account/profile");
   };
+
+  if (loading || currentUser) {
+    return <div>Loading account...</div>;
+  }
 
   return (
     <div id="wd-signin-screen">

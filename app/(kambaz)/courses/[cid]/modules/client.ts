@@ -1,11 +1,11 @@
-import axios from "axios";
+import { api as axios } from "../../../account/api";
 import type { CourseModule } from "./useModuleStore";
 
 const HTTP_SERVER =
   process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:4000";
 
-const COURSES_API = `${HTTP_SERVER}/api/courses`;
-const MODULES_API = `${HTTP_SERVER}/api/modules`;
+const COURSES_API = `/courses`;
+const MODULES_API = `/modules`;
 
 export const findModulesForCourse = async (
   courseId: string

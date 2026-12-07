@@ -8,6 +8,7 @@ export type Course = {
   description: string;
   image: string;
   startDate?: string;
+  published?: boolean;
 };
 
 type CourseState = {

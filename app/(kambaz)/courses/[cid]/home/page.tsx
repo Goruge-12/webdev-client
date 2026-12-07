@@ -16,7 +16,7 @@ export default async function Home({
       </div>
 
       <aside className="wd-home-status">
-        <CourseStatus />
+        <CourseStatus cid={cid} />
       </aside>
     </div>
   );

@@ -1,0 +1,3 @@
+export type Question={_id:string;title:string;type:'Multiple Choice'|'True/False'|'Fill in the Blank';text:string;points:number;choices:string[];correct:string[]};
+export type Result={count:number;date:string;score:number;total:number;results:{id:string;answer:string;correct:boolean;points:number}[]};
+export type Quiz={_id:string;course:string;title:string;description:string;quizType:string;assignmentGroup:string;shuffleAnswers:boolean;timeLimit:number;multipleAttempts:boolean;allowedAttempts:number;showCorrectAnswers:boolean;accessCode:string;requiresAccessCode?:boolean;oneQuestionAtATime:boolean;webcamRequired:boolean;lockQuestions:boolean;due:string;available:string;until:string;published:boolean;questions:Question[];points:number;lastAttempt?:Result};

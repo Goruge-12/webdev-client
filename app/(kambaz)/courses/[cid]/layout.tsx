@@ -1,8 +1,8 @@
 
 import { ReactNode } from "react";
 import CourseNavigation from "./Navigation";
-import Breadcrumb from "./Breadcrumb";
-import { courses } from "../../database";
+import CourseHeader from "./CourseHeader";
+
 
 export default async function CourseLayout({
   children,
@@ -12,7 +12,7 @@ export default async function CourseLayout({
   params: Promise<{ cid: string }>;
 }) {
   const { cid } = await params;
-  const course = courses.find((course) => course._id === cid);
+
 
   return (
     <div className="wd-course-layout">
@@ -21,7 +21,7 @@ export default async function CourseLayout({
       <section className="wd-course-content">
         <div id="wd-course-header">
           <h2 id="wd-course-heading">
-            <Breadcrumb course={course} />
+            <CourseHeader cid={cid} />
           </h2>
         </div>
 
