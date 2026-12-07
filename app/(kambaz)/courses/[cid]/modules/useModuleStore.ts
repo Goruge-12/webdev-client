@@ -2,7 +2,9 @@ import { create } from "zustand";
 import type { modules as initialModules } from "../../../database";
 import * as client from "./client";
 
-export type CourseModule = (typeof initialModules)[number];
+export type CourseModule = (typeof initialModules)[number] & {
+  published?: boolean;
+};
 
 type ModuleState = {
   modules: CourseModule[];

@@ -6,18 +6,39 @@ export default function Module({
   children,
   onEdit,
   onDelete,
+  published = true,
+  onTogglePublish,
 }: {
   title: string;
   children?: ReactNode;
   onEdit?: () => void;
   onDelete?: () => void;
+  published?: boolean;
+  onTogglePublish?: () => void;
 }) {
   return (
     <li className="wd-module">
       <div className="wd-title">
         <span>{title}</span>
 
-        <span className="float-end">
+        {(onEdit || onDelete || onTogglePublish) && (
+        <span className="float-end wd-module-actions">
+
+          {onTogglePublish && (
+            <button
+              type="button"
+              onClick={onTogglePublish}
+              className={
+                published
+                  ? "wd-module-published"
+                  : "wd-module-unpublished"
+              }
+              title={published ? "Unpublish module" : "Publish module"}
+              aria-label={published ? "Unpublish module" : "Publish module"}
+            >
+              {published ? "✓ Published" : "⊘ Unpublished"}
+            </button>
+          )}
           <button
             type="button"
             onClick={onEdit}
@@ -36,6 +57,7 @@ export default function Module({
             🗑️
           </button>
         </span>
+        )}
       </div>
 
       <ul className="wd-lessons">{children}</ul>

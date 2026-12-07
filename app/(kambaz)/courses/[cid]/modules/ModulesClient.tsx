@@ -3,9 +3,16 @@
 import { useEffect, useState } from "react";
 import Module from "./module";
 import Lesson from "./lesson";
-import { useModuleStore } from "./useModuleStore";
+import { useModuleStore, type CourseModule } from "./useModuleStore";
+import { useAccount } from "../../../account/AccountContext";
+import { api } from "../../../account/api";
 
 export default function ModulesClient({ cid }: { cid: string }) {
+  const { currentUser, loading } = useAccount();
+  const faculty = currentUser?.role === "FACULTY";
+  const [publishing, setPublishing] = useState(false);
+  const [loadedFor, setLoadedFor] = useState("");
+  const accountKey = `${currentUser?._id ?? ""}:${cid}`;
   const {
     modules,
     fetchModules,
@@ -20,12 +27,67 @@ export default function ModulesClient({ cid }: { cid: string }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetchModules(cid).catch(() => {
-      setError("Unable to retrieve modules.");
-    });
-  }, [cid, fetchModules]);
+    if (loading || !currentUser) return;
 
-  const courseModules = modules.filter((m) => m.course === cid);
+    let active = true;
+    setLoadedFor("");
+    setError("");
+
+    fetchModules(cid)
+      .then(() => {
+        if (active) setLoadedFor(accountKey);
+      })
+      .catch(() => {
+        if (active) setError("Unable to retrieve modules.");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cid, fetchModules, currentUser, loading, accountKey]);
+
+  const courseModules = modules.filter(
+    m => m.course === cid &&
+      (faculty || m.published !== false)
+  );
+
+  const togglePublication = async (module: CourseModule) => {
+    if (!faculty || publishing) return;
+
+    setPublishing(true);
+
+    try {
+      await updateModule({
+        ...module,
+        published: module.published === false,
+      });
+
+      setError("");
+    } catch {
+      setError("Unable to update module publication.");
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const publishAll = async (published: boolean) => {
+    if (!faculty || publishing) return;
+
+    setPublishing(true);
+
+    try {
+      await api.put(`/courses/${cid}/modules/publication`, {
+        published,
+      });
+
+      await fetchModules(cid);
+      setError("");
+    } catch {
+      setError("Unable to update module publication.");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   const resetForm = () => {
     setModuleName("");
@@ -33,7 +95,7 @@ export default function ModulesClient({ cid }: { cid: string }) {
   };
 
   const saveModule = async () => {
-    if (!moduleName.trim()) return;
+    if (!faculty || !moduleName.trim()) return;
 
     try {
       if (editingId) {
@@ -51,6 +113,7 @@ export default function ModulesClient({ cid }: { cid: string }) {
           name: moduleName,
           course: cid,
           lessons: [],
+          published: false,
         });
       }
 
@@ -62,7 +125,7 @@ export default function ModulesClient({ cid }: { cid: string }) {
   };
 
   const removeModule = async (moduleId: string) => {
-    if (!window.confirm("Delete this module?")) return;
+    if (!faculty || !window.confirm("Delete this module?")) return;
 
     try {
       await deleteModule(moduleId);
@@ -72,6 +135,16 @@ export default function ModulesClient({ cid }: { cid: string }) {
       setError("Unable to delete module.");
     }
   };
+
+  if (loading) return <p>Loading account...</p>;
+
+  if (!currentUser) {
+    return <p>Please sign in to view modules.</p>;
+  }
+
+  if (loadedFor !== accountKey) {
+    return <p>{error || "Loading modules..."}</p>;
+  }
 
   return (
     <div id="wd-modules-client">
@@ -83,15 +156,27 @@ export default function ModulesClient({ cid }: { cid: string }) {
           {collapsed ? "Expand All" : "Collapse All"}
         </button>
 
-        <button className="btn btn-secondary">View Progress</button>
-
-        <select className="form-select w-auto">
-          <option>Publish All</option>
-          <option>Publish All Modules</option>
-          <option>Unpublish All Modules</option>
-        </select>
+        {faculty && (
+          <select
+            className="form-select w-auto"
+            value=""
+            disabled={publishing}
+            onChange={e => {
+              if (e.target.value === "publish") {
+                void publishAll(true);
+              } else if (e.target.value === "unpublish") {
+                void publishAll(false);
+              }
+            }}
+          >
+            <option value="">Publish All</option>
+            <option value="publish">Publish All Modules</option>
+            <option value="unpublish">Unpublish All Modules</option>
+          </select>
+        )}
       </div>
 
+      {faculty && (
       <div className="d-flex gap-2 mb-3">
         <input id="wd-module-name" className="form-control"
           placeholder="Module Name" value={moduleName}
@@ -109,16 +194,32 @@ export default function ModulesClient({ cid }: { cid: string }) {
         )}
       </div>
 
+      )}
+
+      {courseModules.length === 0 && (
+        <p className="wd-modules-empty">
+          {faculty
+            ? "No modules yet. Click + Module to create one."
+            : "No published modules are available."}
+        </p>
+      )}
+
       <ul id="wd-modules" className="list-group rounded-0">
         {courseModules.map((module) => (
           <Module
             key={module._id}
             title={module.name}
-            onEdit={() => {
+            published={module.published !== false}
+            onTogglePublish={
+              faculty ? () => togglePublication(module) : undefined
+            }
+            onEdit={faculty ? () => {
               setEditingId(module._id);
               setModuleName(module.name);
-            }}
-            onDelete={() => removeModule(module._id)}
+            } : undefined}
+            onDelete={
+              faculty ? () => removeModule(module._id) : undefined
+            }
           >
             {!collapsed && (
               <Lesson title="LEARNING OBJECTIVES">

@@ -1160,3 +1160,79 @@
   cursor: not-allowed;
 }
 
+
+/* Module publication controls */
+
+.wd-module-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wd-module-published,
+.wd-module-unpublished {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wd-module-published {
+  background: #eaf6ed;
+  color: #198754;
+  border-color: #198754;
+}
+
+.wd-module-unpublished {
+  background: #f3f4f6;
+  color: #6b7280;
+  border-color: #9ca3af;
+}
+
+.wd-module-published:hover {
+  background: #198754;
+  color: white;
+}
+
+.wd-module-unpublished:hover {
+  background: #e5e7eb;
+}
+
+.wd-modules-empty {
+  padding: 30px;
+  text-align: center;
+  color: #666;
+  border: 1px dashed #ccc;
+  border-radius: 5px;
+}
+
+
+/* Module publication button overrides */
+
+#wd-modules-client button.wd-module-published {
+  background: #eaf6ed;
+  color: #198754;
+  border: 1px solid #198754;
+}
+
+#wd-modules-client button.wd-module-published:hover {
+  background: #198754;
+  color: #ffffff;
+}
+
+#wd-modules-client button.wd-module-unpublished {
+  background: #f3f4f6;
+  color: #6b7280;
+  border: 1px solid #9ca3af;
+}
+
+#wd-modules-client button.wd-module-unpublished:hover {
+  background: #e5e7eb;
+}
+
