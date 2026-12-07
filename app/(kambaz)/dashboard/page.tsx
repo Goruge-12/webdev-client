@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAccount } from "../account/AccountContext";
 import { api } from "../account/api";
 import CourseCard from "./CourseCard";
@@ -19,6 +20,13 @@ const emptyForm = {
 
 export default function Dashboard() {
   const {currentUser, loading}=useAccount();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !currentUser) {
+      router.replace("/account/signin");
+    }
+  }, [loading, currentUser, router]);
   const faculty=currentUser?.role==="FACULTY";
   const [catalog,setCatalog]=useState<Course[]>([]);
   const [all,setAll]=useState(false);
@@ -96,18 +104,8 @@ export default function Dashboard() {
     }
   };
 
-  if (loading) {
-    return <div>Loading your account...</div>;
-  }
-
-  if (!currentUser) {
-    return (
-      <div>
-        <h1>Dashboard</h1>
-        <p>Please sign in to view your courses.</p>
-        <a href="/account/signin">Sign in</a>
-      </div>
-    );
+  if (loading || !currentUser) {
+    return null;
   }
 
   return (
