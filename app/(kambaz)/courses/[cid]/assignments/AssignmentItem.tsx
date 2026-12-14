@@ -5,11 +5,13 @@ export default function AssignmentItem({
   aid,
   title,
   details,
+  onDelete,
 }: {
   cid: string;
   aid: string;
   title: string;
   details: string;
+  onDelete?: () => void;
 }) {
   return (
     <li className="wd-assignment-list-item">
@@ -23,6 +25,15 @@ export default function AssignmentItem({
       <br />
 
       <span>{details}</span>
+
+      {onDelete && (
+        <button
+          className="btn btn-danger btn-sm ms-3"
+          onClick={onDelete}
+        >
+          Delete
+        </button>
+      )}
     </li>
   );
 }

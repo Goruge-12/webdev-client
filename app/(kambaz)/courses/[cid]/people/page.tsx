@@ -1,5 +1,15 @@
+import { findUsersForCourse } from "../../enrollmentsClient";
 
-import { users, enrollments } from "../../../database";
+export const dynamic = "force-dynamic";
+
+type User = {
+  _id: string;
+  username: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+  section?: string;
+};
 
 export default async function People({
   params,
@@ -8,31 +18,13 @@ export default async function People({
 }) {
   const { cid } = await params;
 
-  const courseEnrollments = enrollments.filter(
-    (enrollment) => enrollment.course === cid
-  );
-
-  const courseUsers = users.filter((user) =>
-    courseEnrollments.some(
-      (enrollment) => enrollment.user === user._id
-    )
-  );
+  const users: User[] = await findUsersForCourse(cid);
 
   return (
     <div id="wd-people">
-      <h2>People</h2>
+      <h3>People</h3>
 
-      <div className="wd-people-toolbar">
-        <input
-          type="search"
-          placeholder="Search people"
-          aria-label="Search people"
-        />
-        <button type="button">+ People</button>
-        <button type="button">+ Group</button>
-      </div>
-
-      <table className="wd-people-table">
+      <table className="table table-striped">
         <thead>
           <tr>
             <th>Name</th>
@@ -43,14 +35,12 @@ export default async function People({
         </thead>
 
         <tbody>
-          {courseUsers.map((user) => (
+          {users.map((user) => (
             <tr key={user._id}>
-              <td>
-                {user.firstName} {user.lastName}
-              </td>
-              <td>{user._id}</td>
+              <td>{user.firstName} {user.lastName}</td>
+              <td>{user.username}</td>
               <td>{user.role}</td>
-              <td>Web Development</td>
+              <td>{user.section ?? ""}</td>
             </tr>
           ))}
         </tbody>

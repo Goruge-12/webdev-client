@@ -2,7 +2,9 @@
 import { ReactNode } from "react";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { courses } from "../../database";
+import { findAllCourses } from "../client";
+
+export const dynamic = "force-dynamic";
 
 export default async function CourseLayout({
   children,
@@ -12,6 +14,7 @@ export default async function CourseLayout({
   params: Promise<{ cid: string }>;
 }) {
   const { cid } = await params;
+  const courses = await findAllCourses();
   const course = courses.find((course) => course._id === cid);
 
   return (

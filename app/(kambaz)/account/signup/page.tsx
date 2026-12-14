@@ -8,13 +8,13 @@ import { useAccount } from "../AccountContext";
 
 export default function Signup() {
   const router = useRouter();
-  const { signin } = useAccount();
+  const { signup } = useAccount();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [verifyPassword, setVerifyPassword] = useState("");
 
-  const handleSignup = () => {
+  const handleSignup = async () => {
     if (!username.trim() || !password.trim()) {
       alert("Please enter a username and password.");
       return;
@@ -25,15 +25,12 @@ export default function Signup() {
       return;
     }
 
-    signin({
-      username,
-      password,
-      firstName: "",
-      lastName: "",
-      role: "STUDENT",
-    });
-
-    router.push("/account/profile");
+    try {
+      await signup({ username, password });
+      router.push("/account/profile");
+    } catch {
+      alert("Unable to sign up. Username may already exist.");
+    }
   };
 
   return (

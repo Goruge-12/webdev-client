@@ -11,7 +11,7 @@ export default function Labs() {
 
       <h3>Assignments</h3>
       <ul>
-        {[1, 2, 3, 4, 5].map((lab) => (
+        {[1, 2, 3, 4, 5, 6].map((lab) => (
           <li key={lab}>
             <Link href={`/labs/lab${lab}`}>Lab {lab}</Link>
           </li>

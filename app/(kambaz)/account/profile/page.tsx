@@ -6,14 +6,16 @@ import { useAccount } from "../AccountContext";
 
 export default function Profile() {
   const router = useRouter();
-  const { currentUser, signout } = useAccount();
+  const { currentUser, signout, loading } = useAccount();
+
+  if (loading) return <p>Loading profile...</p>;
 
   if (!currentUser) {
     return null;
   }
 
-  const handleSignout = () => {
-    signout();
+  const handleSignout = async () => {
+    await signout();
     router.push("/account/signin");
   };
 
@@ -29,19 +31,12 @@ export default function Profile() {
       />
       <br />
 
-      <input
-        id="wd-password"
-        placeholder="password"
-        type="password"
-        value={currentUser.password}
-        readOnly
-      />
-      <br />
+
 
       <input
         id="wd-firstname"
         placeholder="First Name"
-        value={currentUser.firstName}
+        value={currentUser.firstName ?? ""}
         readOnly
       />
       <br />
@@ -49,7 +44,7 @@ export default function Profile() {
       <input
         id="wd-lastname"
         placeholder="Last Name"
-        value={currentUser.lastName}
+        value={currentUser.lastName ?? ""}
         readOnly
       />
       <br />
@@ -57,7 +52,7 @@ export default function Profile() {
       <input
         id="wd-dob"
         type="date"
-        value={currentUser.dob ?? ""}
+        value={currentUser.dob?.slice(0, 10) ?? ""}
         readOnly
       />
       <br />

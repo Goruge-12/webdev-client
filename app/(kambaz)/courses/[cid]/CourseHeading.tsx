@@ -1,12 +1,32 @@
-
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { courses } from "../../database";
+import { findAllCourses } from "../client";
 
 export default function CourseHeading({ cid }: { cid: string }) {
   const pathname = usePathname();
-  const course = courses.find((course) => course._id === cid);
+  const [courseName, setCourseName] = useState("Course");
+
+  useEffect(() => {
+    let active = true;
+
+    findAllCourses()
+      .then((courses) => {
+        const course = courses.find((c) => c._id === cid);
+
+        if (active) {
+          setCourseName(course?.name || "Course");
+        }
+      })
+      .catch(() => {
+        if (active) setCourseName("Course");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cid]);
 
   const section = pathname.split("/")[3] || "home";
   const sectionName =
@@ -15,7 +35,7 @@ export default function CourseHeading({ cid }: { cid: string }) {
   return (
     <div id="wd-course-header">
       <h2 id="wd-course-heading">
-        {course?.name || "Course"} / {sectionName}
+        {courseName} / {sectionName}
       </h2>
     </div>
   );

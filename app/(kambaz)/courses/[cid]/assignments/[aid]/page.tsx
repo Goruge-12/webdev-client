@@ -1,17 +1,71 @@
+"use client";
 
 import Link from "next/link";
-import { assignments } from "../../../../database";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import * as client from "../client";
+import type { Assignment } from "../client";
 
-export default async function AssignmentEditor({
-  params,
-}: {
-  params: Promise<{ cid: string; aid: string }>;
-}) {
-  const { cid, aid } = await params;
+export default function AssignmentEditor() {
+  const { cid, aid } = useParams<{
+    cid: string;
+    aid: string;
+  }>();
 
-  const assignment = assignments.find(
-    (item) => item._id === aid && item.course === cid
-  );
+  const router = useRouter();
+  const isNew = aid === "new";
+
+  const [assignment, setAssignment] = useState<Assignment>({
+    _id: "",
+    course: cid,
+    title: "",
+    description: "",
+    points: 100,
+    dueDate: "",
+    availableFrom: "",
+    availableUntil: "",
+  });
+
+  const [loading, setLoading] = useState(!isNew);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isNew) return;
+
+    client.findAssignmentById(aid)
+      .then((data) => {
+        if (data.course !== cid) {
+          setError("Assignment does not belong to this course.");
+          return;
+        }
+        setAssignment(data);
+      })
+      .catch(() => setError("Unable to retrieve assignment."))
+      .finally(() => setLoading(false));
+  }, [aid, cid, isNew]);
+
+  const save = async () => {
+    if (!assignment.title.trim()) {
+      alert("Enter an assignment name.");
+      return;
+    }
+
+    try {
+      if (isNew) {
+        const { _id, ...data } = assignment;
+        await client.createAssignment(cid, data);
+      } else {
+        await client.updateAssignment(assignment);
+      }
+
+      router.push(`/courses/${cid}/assignments`);
+    } catch {
+      alert("Unable to save assignment.");
+    }
+  };
+
+  if (loading) return <p>Loading assignment...</p>;
+  if (error) return <p>{error}</p>;
 
   return (
     <div id="wd-assignments-editor">
@@ -21,7 +75,10 @@ export default async function AssignmentEditor({
       <br />
       <input
         id="wd-name"
-        defaultValue={assignment?.title ?? ""}
+        value={assignment.title}
+        onChange={(e) => setAssignment({
+          ...assignment, title: e.target.value
+        })}
       />
 
       <br />
@@ -33,7 +90,10 @@ export default async function AssignmentEditor({
         id="wd-description"
         rows={5}
         cols={50}
-        defaultValue="The assignment is available online. Submit a link to the landing page of your application."
+        value={assignment.description ?? ""}
+        onChange={(e) => setAssignment({
+          ...assignment, description: e.target.value
+        })}
       />
 
       <br />
@@ -49,7 +109,11 @@ export default async function AssignmentEditor({
               <input
                 id="wd-points"
                 type="number"
-                defaultValue={100}
+                value={assignment.points ?? 100}
+                onChange={(e) => setAssignment({
+                  ...assignment,
+                  points: Number(e.target.value)
+                })}
               />
             </td>
           </tr>
@@ -201,6 +265,11 @@ export default async function AssignmentEditor({
               <input
                 type="date"
                 id="wd-due-date"
+                value={assignment.dueDate?.slice(0, 10) ?? ""}
+                onChange={(e) => setAssignment({
+                  ...assignment,
+                  dueDate: e.target.value
+                })}
               />
 
               <br />
@@ -213,6 +282,11 @@ export default async function AssignmentEditor({
               <input
                 type="date"
                 id="wd-available-from"
+                value={assignment.availableFrom?.slice(0, 10) ?? ""}
+                onChange={(e) => setAssignment({
+                  ...assignment,
+                  availableFrom: e.target.value
+                })}
               />
 
               <br />
@@ -225,6 +299,11 @@ export default async function AssignmentEditor({
               <input
                 type="date"
                 id="wd-available-until"
+                value={assignment.availableUntil?.slice(0, 10) ?? ""}
+                onChange={(e) => setAssignment({
+                  ...assignment,
+                  availableUntil: e.target.value
+                })}
               />
             </td>
           </tr>
@@ -242,12 +321,13 @@ export default async function AssignmentEditor({
 
       {" "}
 
-      <Link
-        href={`/courses/${cid}/assignments`}
+      <button
         id="wd-save"
+        type="button"
+        onClick={save}
       >
         Save
-      </Link>
+      </button>
     </div>
   );
 }

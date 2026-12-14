@@ -77,6 +77,17 @@ export default function TOC() {
         </li>
 
         <li>
+          <Link
+            href="/labs/lab6"
+            id="wd-lab6-toc-link"
+            aria-current={isActive("/labs/lab6") ? "page" : undefined}
+            style={{ fontWeight: isActive("/labs/lab6") ? "bold" : "normal" }}
+          >
+            Lab 6
+          </Link>
+        </li>
+
+        <li>
           <Link href="/dashboard" id="wd-kambaz-link">
             Kambaz
           </Link>
